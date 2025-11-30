@@ -40,7 +40,7 @@
             <div class="max-w-xl">
                 @foreach ($owned as $project)
                 <div class="bg-white shadow-md rounded-lg p-4">
-                    <h3 class="text-lg font-bold">{{ $project->name }}</h3>
+                    <a href="{{ route('projects.show', $project) }}">{{ $project->name }}</a>
                 </div>
                 @endforeach
             </div>
@@ -51,13 +51,13 @@
                     {{ __('Member Projects') }}
                 </h2>
             </div>
-        </div>
-        <div class="max-w-xl">
-            @foreach ($member as $project)
-            <div class="bg-white shadow-md rounded-lg p-4">
-                <h3 class="text-lg font-bold">{{ $project->name }}</h3>
+            <div class="max-w-xl">
+                @foreach ($member as $project)
+                <div class="bg-white shadow-md rounded-lg p-4">
+                    <a href="{{ route('projects.show', $project) }}">{{ $project->name }}</a>
+                </div>
+                @endforeach
             </div>
-            @endforeach
         </div>
     </div>
 </div>

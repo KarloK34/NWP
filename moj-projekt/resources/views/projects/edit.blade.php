@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
+@if(auth()->user()->is($project->owner))
 <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
     <h1 class="text-2xl font-bold">Ažuriraj projekt</h1>
 </div>
@@ -26,7 +27,11 @@
         </div>
         <div class="mb-4">
             <label for="end_date" class="block text-sm font-medium text-gray-700">Datum završetka</label>
-            <input type="date" name="end_date" id="end_date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required value="{{ $project->end_date }}">
+            <input type="date" name="end_date" id="end_date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" value="{{ $project->end_date }}">
+        </div>
+        <div class="mb-4">
+            <label for="completed_tasks" class="block text-sm font-medium text-gray-700">Obavljeni poslovi</label>
+            <textarea name="completed_tasks" id="completed_tasks" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ $project->completed_tasks }}</textarea>
         </div>
         <div class="mb-4">
             <label for="members" class="block text-sm font-medium text-gray-700 mb-2">Članovi projekta</label>
@@ -46,5 +51,29 @@
         </div>
     </form>
 </div>
-
+@elseif($project->members->contains(auth()->user()->id))
+<div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+    <h1 class="text-2xl font-bold">Ažuriraj obavljene poslove</h1>
+    <p class="text-gray-600 mt-2">Kao član projektnog tima, možete ažurirati samo obavljene poslove.</p>
+</div>
+<div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+    <form action="{{ route('projects.update', $project) }}" method="post">
+        @csrf
+        @method('PUT')
+        <div class="mb-4">
+            <label for="completed_tasks" class="block text-sm font-medium text-gray-700">Obavljeni poslovi</label>
+            <textarea name="completed_tasks" id="completed_tasks" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" rows="6">{{ $project->completed_tasks }}</textarea>
+        </div>
+        <div class="flex justify-center mx-auto py-6 px-full sm:px-6 lg:px-8 mt-4 mb-4">
+            <button type="submit" class="bg-blue-500 text-white w-full py-2 rounded-md text-lg">Ažuriraj obavljene poslove</button>
+        </div>
+    </form>
+</div>
+@else
+<div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+        <p>Nemate pristup ovom projektu.</p>
+    </div>
+</div>
+@endif
 @endsection

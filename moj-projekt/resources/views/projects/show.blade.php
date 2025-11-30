@@ -35,13 +35,17 @@
 </div>
 <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
     <div class="flex justify-center items-center gap-12 flex-wrap">
-        <a href="{{ route('projects.edit', $project) }}" class="bg-blue-500 text-white px-4 py-2 rounded-md">Ažuriraj projekt</a>
-        <form action="{{ route('projects.destroy', $project) }}" method="post" class="inline">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="bg-red-500 text-white px-4 py-2 rounded-md">Obriši projekt</button>
-        </form>
-        <a href="{{ route('projects.index') }}" class="bg-gray-500 text-white px-4 py-2 rounded-md">Nazad na popis projekata</a>
+        @if(auth()->user()->is($project->owner))
+            <a href="{{ route('projects.edit', $project) }}" class="inline-block bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors">Ažuriraj projekt</a>
+            <form action="{{ route('projects.destroy', $project) }}" method="post" class="inline">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md transition-colors">Obriši projekt</button>
+            </form>
+        @elseif($project->members->contains(auth()->user()->id))
+            <a href="{{ route('projects.edit', $project) }}" class="inline-block bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md transition-colors">Ažuriraj obavljene poslove</a>
+        @endif
+        <a href="{{ route('projects.index') }}" class="inline-block bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-md transition-colors">Nazad na popis projekata</a>
     </div>
 </div>
 @endsection
