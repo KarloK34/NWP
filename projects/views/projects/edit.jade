@@ -1,0 +1,129 @@
+extends ../layout
+
+block content
+	h1 Edit Project
+	form(action='/projects/#{project._id}/edit',method='post',name='updateproject',enctype='application/x-www-form-urlencoded')
+		if isManager
+			p
+				label(for="inputName") Project Name
+				input#inputName(type='text', value='#{project.name}', name='name')
+			p
+				label(for="inputDescription") Description
+				textarea#inputDescription(name='description', rows='4', cols='50') #{project.description}
+			p
+				label(for="inputPrice") Price
+				input#inputPrice(type='number', value='#{project.price}', name='price', step='0.01')
+			p
+				label(for="inputStartDate") Start Date
+				input#inputStartDate(type='date', value='#{projectStartDate}', name='startDate')
+			p
+				label(for="inputEndDate") End Date
+				input#inputEndDate(type='date', value='#{projectEndDate}', name='endDate')
+			
+			h2 Team Members
+			ul#teamMembersList
+				if project.teamMembers && project.teamMembers.length > 0
+					- each member, i in project.teamMembers
+						li
+							span= member.username
+							input(type='hidden', name='teamMembers[' + i + ']', value=member._id)
+							button(type='button', onclick='removeTeamMember(this)') Remove
+				else
+					li#noMembersMsg No team members added yet.
+			
+			p
+				label Add Team Member
+				.add-member-section
+					if users && users.length > 0
+						select#newTeamMember
+							option(value='') -- Select a user --
+							- each user in users
+								option(value='#{user._id}') #{user.username} (#{user.email})
+						button#addTeamMemberBtn.btn(type='button', onclick='addTeamMember()') Add Member
+					else
+						p No users available
+		
+		p
+			label(for="inputCompletedTasks") Completed Tasks
+			textarea#inputCompletedTasks(name='completedTasks', rows='4', cols='50') #{project.completedTasks}
+		
+		p
+			input(type='hidden',value='PUT',name='_method')
+		p
+			button#btnSubmit.btn.success(type='submit') Update Project
+		p.mt-3
+			a.btn(href='/projects/#{project._id}') ← Back to Project Details
+
+	if isManager
+		script.
+			function addTeamMember() {
+				var select = document.getElementById('newTeamMember');
+				var selectedOption = select.options[select.selectedIndex];
+				var memberId = select.value;
+				var memberName = selectedOption.text;
+				
+				if (memberId === '') {
+					alert('Please select a team member');
+					return;
+				}
+				
+				// Check if member already added
+				var form = document.querySelector('form[name="updateproject"]');
+				var existingInputs = form.querySelectorAll('input[name^="teamMembers"]');
+				for (var i = 0; i < existingInputs.length; i++) {
+					if (existingInputs[i].value === memberId) {
+						alert('This team member is already added');
+						return;
+					}
+				}
+				
+				var list = document.getElementById('teamMembersList');
+				var noMembersMsg = document.getElementById('noMembersMsg');
+				
+				if (noMembersMsg) {
+					noMembersMsg.remove();
+				}
+				
+				// Count existing team member inputs to get the next index
+				var nextIndex = existingInputs.length;
+				
+				var li = document.createElement('li');
+				var span = document.createElement('span');
+				span.textContent = memberName;
+				
+				// Use indexed name format: teamMembers[0], teamMembers[1], etc.
+				var hiddenInput = document.createElement('input');
+				hiddenInput.type = 'hidden';
+				hiddenInput.name = 'teamMembers[' + nextIndex + ']';
+				hiddenInput.value = memberId;
+				
+				var removeBtn = document.createElement('button');
+				removeBtn.type = 'button';
+				removeBtn.textContent = 'Remove';
+				removeBtn.onclick = function() { removeTeamMember(this); };
+				
+				li.appendChild(span);
+				li.appendChild(hiddenInput);
+				li.appendChild(removeBtn);
+				list.appendChild(li);
+				
+				// Ensure the input is actually in the form by checking
+				if (!form.contains(hiddenInput)) {
+					form.appendChild(hiddenInput);
+				}
+				
+				select.selectedIndex = 0;
+			}
+			
+			function removeTeamMember(button) {
+				var li = button.parentElement;
+				var list = document.getElementById('teamMembersList');
+				li.remove();
+				
+				if (list.children.length === 0) {
+					var noMembersMsg = document.createElement('li');
+					noMembersMsg.id = 'noMembersMsg';
+					noMembersMsg.textContent = 'No team members added yet.';
+					list.appendChild(noMembersMsg);
+				}
+			}

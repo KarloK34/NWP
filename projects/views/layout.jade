@@ -1,0 +1,19 @@
+doctype html
+html
+  head
+    title= title
+    link(rel='stylesheet', href='/stylesheets/style.css')
+    meta(name='viewport', content='width=device-width, initial-scale=1.0')
+  body
+    .container
+      nav.navigation
+        if user
+          span.logged-in-user Logged in as: #{user.username}
+          a.btn(href='/projects') All Projects
+          a.btn(href='/projects/my-projects') My Projects
+          a.btn(href='/projects/my-team-projects') My Team Projects
+          a.btn(href='/projects/archive') Archive
+          form(action='/users/logout', method='post', style='display: inline;')
+            input(type='hidden', value='POST', name='_method')
+            button.btn(type='submit') Logout
+      block content

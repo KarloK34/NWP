@@ -1,0 +1,142 @@
+extends ../layout
+
+block content
+	h1= title
+	form#formAddProject(name="addproject",method="post",action="/projects",onsubmit="return validateForm();")
+		p
+			label(for="inputName") Project Name
+			input#inputName(type="text", placeholder="ex. Web Development", name="name", required)
+		p
+			label(for="inputDescription") Description
+			textarea#inputDescription(name="description", placeholder="Project description", rows="4", cols="50", required)
+		p
+			label(for="inputPrice") Price
+			input#inputPrice(type="number", placeholder="ex. 5000", name="price", step="0.01", required)
+		p
+			label(for="inputCompletedTasks") Completed Tasks
+			textarea#inputCompletedTasks(name="completedTasks", placeholder="List of completed tasks", rows="4", cols="50")
+		p
+			label(for="inputStartDate") Start Date
+			input#inputStartDate(type="date", name="startDate", required)
+		p
+			label(for="inputEndDate") End Date
+			input#inputEndDate(type="date", name="endDate", required)
+		
+		h2 Team Members
+		ul#teamMembersList
+			li#noMembersMsg No team members added yet.
+		
+		p
+			label Add Team Member
+			.add-member-section
+				select#newTeamMember
+					option(value='') -- Select a user --
+					if users && users.length > 0
+						- each user in users
+							option(value='#{user._id}') #{user.username} (#{user.email})
+				button#addTeamMemberBtn.btn(type='button', onclick='addTeamMember()') Add Member
+		
+		p
+			button#btnSubmit.btn.success(type="submit") Create Project
+		p.mt-3
+			a.btn(href='/projects') ← Back to Projects List
+
+	script.
+		function addTeamMember() {
+			var select = document.getElementById('newTeamMember');
+			var selectedOption = select.options[select.selectedIndex];
+			var memberId = select.value;
+			var memberName = selectedOption.text;
+			
+			if (memberId === '') {
+				alert('Please select a team member');
+				return;
+			}
+			
+			// Check if member already added
+			var form = document.getElementById('formAddProject');
+			var existingInputs = form.querySelectorAll('input[name^="teamMembers"]');
+			for (var i = 0; i < existingInputs.length; i++) {
+				if (existingInputs[i].value === memberId) {
+					alert('This team member is already added');
+					return;
+				}
+			}
+			
+			var list = document.getElementById('teamMembersList');
+			var noMembersMsg = document.getElementById('noMembersMsg');
+			
+			if (noMembersMsg) {
+				noMembersMsg.remove();
+			}
+			
+			// Count existing team member inputs to get the next index
+			var nextIndex = existingInputs.length;
+			
+			var li = document.createElement('li');
+			var span = document.createElement('span');
+			span.textContent = memberName;
+			
+			// Use indexed name format: teamMembers[0], teamMembers[1], etc.
+			var hiddenInput = document.createElement('input');
+			hiddenInput.type = 'hidden';
+			hiddenInput.name = 'teamMembers[' + nextIndex + ']';
+			hiddenInput.value = memberId;
+			
+			var removeBtn = document.createElement('button');
+			removeBtn.type = 'button';
+			removeBtn.textContent = 'Remove';
+			removeBtn.onclick = function() { removeTeamMember(this); };
+			
+			li.appendChild(span);
+			li.appendChild(hiddenInput);
+			li.appendChild(removeBtn);
+			list.appendChild(li);
+			
+			// Ensure the input is actually in the form by checking
+			if (!form.contains(hiddenInput)) {
+				form.appendChild(hiddenInput);
+			}
+			
+			select.selectedIndex = 0;
+		}
+		
+		function removeTeamMember(button) {
+			var li = button.parentElement;
+			var list = document.getElementById('teamMembersList');
+			li.remove();
+			
+			if (list.children.length === 0) {
+				var noMembersMsg = document.createElement('li');
+				noMembersMsg.id = 'noMembersMsg';
+				noMembersMsg.textContent = 'No team members added yet.';
+				list.appendChild(noMembersMsg);
+			}
+		}
+		
+		function validateForm() {
+			// Check all required fields
+			var name = document.getElementById('inputName').value.trim();
+			var description = document.getElementById('inputDescription').value.trim();
+			var price = document.getElementById('inputPrice').value.trim();
+			var startDate = document.getElementById('inputStartDate').value;
+			var endDate = document.getElementById('inputEndDate').value;
+			
+			if (!name || !description || !price || !startDate || !endDate) {
+				alert('Please fill in all fields.');
+				return false;
+			}
+			
+			// Check for at least 1 team member
+			var form = document.getElementById('formAddProject');
+			var teamMembers = form.querySelectorAll('input[name^="teamMembers"]');
+			
+			if (teamMembers.length === 0) {
+				alert('Please add at least one team member.');
+				return false;
+			}
+			
+			return true;
+		}
+		
+		

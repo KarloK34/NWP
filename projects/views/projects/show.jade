@@ -1,0 +1,53 @@
+extends ../layout
+
+block content
+    h1 Project Details
+    .project-detail
+        p
+            strong Project Name:
+            span= project.name
+        p
+            strong Description:
+            span= project.description
+        p
+            strong Price:
+            span $#{project.price}
+        p
+            strong Completed Tasks:
+            span= project.completedTasks || 'N/A'
+        p
+            strong Start Date:
+            span= projectStartDate
+        p
+            strong End Date:
+            span= projectEndDate
+        
+        if project.manager
+            p
+                strong Manager:
+                span= project.manager.username
+        
+        h2 Team Members
+        ul#teamMembersList
+            if project.teamMembers && project.teamMembers.length > 0
+                - each member in project.teamMembers
+                    li
+                        span= member.username
+            else
+                li#noMembersMsg No team members added yet.
+    
+    .detail-actions
+        if isManager
+            a.btn(href='/projects/#{project._id}/edit') Edit Project
+            form(action='/projects/#{project._id}/edit',method='post',enctype='application/x-www-form-urlencoded', style='display: inline;')
+                input(type='hidden',value='DELETE',name='_method')
+                button.btn.danger(type='submit') Delete Project
+            form(action='/projects/#{project._id}/archive',method='post',enctype='application/x-www-form-urlencoded', style='display: inline;')
+                input(type='hidden',value='PUT',name='_method')
+                if project.archived
+                    button.btn(type='submit') Unarchive Project
+                else
+                    button.btn(type='submit') Archive Project
+        else if isMember
+            a.btn(href='/projects/#{project._id}/edit') Edit Completed Tasks
+        a.btn(href='/projects') ← Back to Projects List

@@ -1,0 +1,18 @@
+extends ../layout
+
+block content
+    h1= title
+    p
+        a.btn(href='/projects/my-projects') My Projects
+        a.btn(href='/projects/my-team-projects') My Team Projects
+    ul.project-list
+        if projects && projects.length > 0
+            - each project in projects
+                li.project-item
+                    .project-name= project.name
+                    if project.manager
+                        .project-manager Manager: #{project.manager.username}
+                    .project-actions
+                        a.btn(href='/projects/#{project._id}') View
+        else
+            li No archived projects found.

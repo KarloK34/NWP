@@ -1,0 +1,16 @@
+extends ../layout
+
+block content
+    h1= title
+    p
+        a.btn(href='/projects/new') + Add New Project
+    ul.project-list
+        - each project in projects
+            li.project-item
+                .project-name= project.name
+                .project-actions
+                    a.btn(href='/projects/#{project._id}') View
+                    a.btn(href='/projects/#{project._id}/edit') Edit
+                    form(action='/projects/#{project._id}/edit',method='post',enctype='application/x-www-form-urlencoded', style='display: inline;')
+                        input(type='hidden',value='DELETE',name='_method')
+                        button.btn.danger(type='submit') Delete

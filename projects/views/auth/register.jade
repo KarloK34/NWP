@@ -1,0 +1,23 @@
+extends ../layout
+
+block content
+  h1= title
+  if error
+    .error= error
+  form(method="post", action="/users/register")
+    p
+      label(for="username") Username
+      input#username(type="text", name="username", required, value=(typeof username !== 'undefined' ? username : ''))
+    p
+      label(for="email") Email
+      input#email(type="email", name="email", required, value=(typeof email !== 'undefined' ? email : ''))
+    p
+      label(for="password") Password
+      input#password(type="password", name="password", required, minlength="6")
+    p
+      label(for="confirmPassword") Confirm Password
+      input#confirmPassword(type="password", name="confirmPassword", required, minlength="6")
+    p
+      button.btn.success(type="submit") Register
+    p
+      a.btn(href="/users/login") Already have an account? Login
